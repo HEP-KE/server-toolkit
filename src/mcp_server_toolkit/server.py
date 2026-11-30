@@ -7,7 +7,7 @@ selected on the CLI. All science logic lives in the caller's
 ``tools/`` package, never here.
 
 ``fastmcp`` is an optional dependency (``pip install
-mcp-server-toolkit[server]``) so that the pure-Python ``tools/``
+server-toolkit[server]``) so that the pure-Python ``tools/``
 layer of a server can be imported and unit-tested without pulling in
 the MCP/network stack at all.
 """
@@ -84,14 +84,14 @@ def create_server(
 
     Raises:
         ImportError: If ``fastmcp`` is not installed. Install with
-            ``pip install mcp-server-toolkit[server]``.
+            ``pip install server-toolkit[server]``.
     """
     try:
         from fastmcp import FastMCP
     except ImportError as exc:  # pragma: no cover - exercised only without extra
         raise ImportError(
             "fastmcp is required to create a server; install with "
-            "'pip install mcp-server-toolkit[server]'"
+            "'pip install server-toolkit[server]'"
         ) from exc
 
     # MCP_PUBLIC=1 is honoured at run time (see http_run_kwargs): fastmcp 4.x

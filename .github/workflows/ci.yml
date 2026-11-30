@@ -1,4 +1,4 @@
-# CI for the mcp-server-toolkit LIBRARY. Equivalent to the test + build jobs of
+# CI for the server-toolkit LIBRARY. Equivalent to the test + build jobs of
 # the HEP-KE MCP server standard CI (_standard/template/.github/workflows/ci.yml);
 # there is no live-server smoke test or network job because this repo is a
 # library, not a server.

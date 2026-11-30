@@ -1,6 +1,6 @@
 """Uniform return contract for MCP science tools.
 
-Every tool function in the spectra-mcp-server pattern returns an
+Every tool function in the power-spectrum-server pattern returns an
 :class:`ArtifactResult` instead of raw arrays or ad-hoc dicts. This
 keeps the MCP schema predictable for client agents and keeps large
 numeric payloads (arrays, grids, FITS files) out of the agent's

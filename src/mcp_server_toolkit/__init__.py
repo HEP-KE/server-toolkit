@@ -1,6 +1,6 @@
-"""mcp-server-toolkit: shared scaffolding for science-MCP servers.
+"""server-toolkit: shared scaffolding for science-MCP servers.
 
-Extracted from the pattern converged on in ``HEP-KE/spectra-mcp-server``
+Extracted from the pattern converged on in ``HEP-KE/power-spectrum-server``
 (dispatch branch): the science code stays plain Python with no MCP
 imports; a thin, generic wrapper publishes it as MCP tools.
 

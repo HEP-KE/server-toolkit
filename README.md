@@ -1,11 +1,11 @@
-# mcp-server-toolkit
+# server-toolkit
 
-[![CI](https://github.com/HEP-KE/mcp-server-toolkit/actions/workflows/ci.yml/badge.svg)](https://github.com/HEP-KE/mcp-server-toolkit/actions/workflows/ci.yml)
-`tutorial`  ·  library, part of the [HEP-KE MCP server library](https://hep-ke.github.io/hep-mcp-servers/)
+[![CI](https://github.com/HEP-KE/server-toolkit/actions/workflows/ci.yml/badge.svg)](https://github.com/HEP-KE/server-toolkit/actions/workflows/ci.yml)
+`tutorial`  ·  library, part of the [HEP-KE MCP server library](https://hep-ke.github.io/hep-servers/)
 
 Shared scaffolding for building MCP ("Model Context Protocol") servers
 around scientific Python code, extracted from the pattern Nesar
-converged on in [`HEP-KE/spectra-mcp-server`](https://github.com/HEP-KE/spectra-mcp-server)
+converged on in [`HEP-KE/power-spectrum-server`](https://github.com/HEP-KE/power-spectrum-server)
 (`dispatch` branch).
 
 **Core idea:** the science code stays in usual Python. The MCP wrapper
@@ -17,8 +17,8 @@ with almost no boilerplate.
 ## Install
 
 ```bash
-pip install mcp-server-toolkit            # core: ArtifactResult, discovery, cli
-pip install "mcp-server-toolkit[server]"  # + fastmcp, for actually running a server
+pip install server-toolkit            # core: ArtifactResult, discovery, cli
+pip install "server-toolkit[server]"  # + fastmcp, for actually running a server
 ```
 
 ## What's in the box
@@ -123,7 +123,7 @@ generic files from `_standard/template/` (`mcp_server/server.py`,
 `mcp_server/cli.py`, `tools/common.py`, `tools/meta/`, the contract and smoke
 tests, CI). This toolkit packages an earlier, pip-installable version of the
 same ideas. Use the
-[science-mcp-server-starter](https://github.com/HEP-KE/science-mcp-server-starter)
+[science-starter-server](https://github.com/HEP-KE/science-starter-server)
 to start a server that follows the standard; use this library when you want
 the building blocks as a dependency instead of copied files.
 
