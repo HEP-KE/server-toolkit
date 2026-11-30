@@ -18,7 +18,7 @@ classifiers = [
 ]
 
 [project.optional-dependencies]
-server = ["fastmcp>=0.4", "tomli>=2.0; python_version < '3.11'"]
+server = ["fastmcp>=4.1.8,<5", "tomli>=2.0; python_version < '3.11'"]
 dev = ["pytest>=8.0", "ruff>=0.6", "mypy>=1.10"]
 
 [project.urls]
