@@ -7,7 +7,7 @@ selected on the CLI. All science logic lives in the caller's
 ``tools/`` package, never here.
 
 ``fastmcp`` is an optional dependency (``pip install
-mcp-server-toolkit[server]``) so that the pure-Python ``tools/``
+server-toolkit[server]``) so that the pure-Python ``tools/``
 layer of a server can be imported and unit-tested without pulling in
 the MCP/network stack at all.
 """
@@ -46,6 +46,24 @@ def clear_stale_port(port: int, host: str = "127.0.0.1") -> None:
                 os.kill(int(pid_str), signal.SIGTERM)
 
 
+def is_public() -> bool:
+    """True when ``MCP_PUBLIC=1``: the server is reached through a tunnel or
+    cloud hostname that differs from the bind host."""
+    return os.environ.get("MCP_PUBLIC") == "1"
+
+
+def http_run_kwargs() -> dict[str, Any]:
+    """Extra keyword arguments for ``FastMCP.run(transport="streamable-http")``.
+
+    With ``MCP_PUBLIC=1`` this disables fastmcp's Host/Origin header
+    validation (its DNS-rebinding protection), so requests whose ``Host``
+    is the public hostname are accepted. Uses fastmcp 4.x's
+    ``host_origin_protection`` run argument. Empty otherwise, which keeps
+    fastmcp's configured default (``FASTMCP_HTTP_HOST_ORIGIN_PROTECTION``).
+    """
+    return {"host_origin_protection": False} if is_public() else {}
+
+
 def create_server(
     name: str,
     pyproject_path: str | Path = "pyproject.toml",
@@ -66,21 +84,19 @@ def create_server(
 
     Raises:
         ImportError: If ``fastmcp`` is not installed. Install with
-            ``pip install mcp-server-toolkit[server]``.
+            ``pip install server-toolkit[server]``.
     """
     try:
         from fastmcp import FastMCP
     except ImportError as exc:  # pragma: no cover - exercised only without extra
         raise ImportError(
             "fastmcp is required to create a server; install with "
-            "'pip install mcp-server-toolkit[server]'"
+            "'pip install server-toolkit[server]'"
         ) from exc
 
-    if os.environ.get("MCP_PUBLIC") == "1":
-        # Disable DNS rebinding protection for tunnel/cloud serving, where
-        # the public hostname legitimately differs from the bind host.
-        fastmcp_kwargs.setdefault("dns_rebinding_protection", False)
-
+    # MCP_PUBLIC=1 is honoured at run time (see http_run_kwargs): fastmcp 4.x
+    # configures Host/Origin (DNS-rebinding) protection per HTTP run, not in
+    # the FastMCP constructor, which rejects unknown keyword arguments.
     mcp = FastMCP(name=name, **fastmcp_kwargs)
 
     tools = discover_tool_modules(pyproject_path)
@@ -114,6 +130,6 @@ def run_server(
 
     if transport == "streamable-http":
         clear_stale_port(port, host=host)
-        mcp.run(transport="streamable-http", host=host, port=port)
+        mcp.run(transport="streamable-http", host=host, port=port, **http_run_kwargs())
     else:
         mcp.run(transport="stdio")

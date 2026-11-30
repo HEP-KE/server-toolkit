@@ -1,8 +1,11 @@
-# mcp-server-toolkit
+# server-toolkit
+
+[![CI](https://github.com/HEP-KE/server-toolkit/actions/workflows/ci.yml/badge.svg)](https://github.com/HEP-KE/server-toolkit/actions/workflows/ci.yml)
+`tutorial`  ·  library, part of the [HEP-KE MCP server library](https://hep-ke.github.io/hep-servers/)
 
 Shared scaffolding for building MCP ("Model Context Protocol") servers
 around scientific Python code, extracted from the pattern Nesar
-converged on in [`HEP-KE/spectra-mcp-server`](https://github.com/HEP-KE/spectra-mcp-server)
+converged on in [`HEP-KE/power-spectrum-server`](https://github.com/HEP-KE/power-spectrum-server)
 (`dispatch` branch).
 
 **Core idea:** the science code stays in usual Python. The MCP wrapper
@@ -14,8 +17,8 @@ with almost no boilerplate.
 ## Install
 
 ```bash
-pip install mcp-server-toolkit            # core: ArtifactResult, discovery, cli
-pip install "mcp-server-toolkit[server]"  # + fastmcp, for actually running a server
+pip install server-toolkit            # core: ArtifactResult, discovery, cli
+pip install "server-toolkit[server]"  # + fastmcp, for actually running a server
 ```
 
 ## What's in the box
@@ -102,12 +105,50 @@ def test_compute_thing():
 5. Tools are testable as plain Python; no server needs to be running.
 6. `publish_outputs` handles the local-path → hosted-URL translation
    for cloud/tunnel deployments (`OUTPUT_ROOT` / `ARTIFACT_URL`).
-7. `MCP_PUBLIC=1` disables DNS rebinding protection for tunnel serving.
+7. `MCP_PUBLIC=1` disables DNS rebinding (Host/Origin) protection for tunnel serving
+   (`run_server` passes `host_origin_protection=False` to fastmcp; if you call
+   `mcp.run(...)` yourself, add `**server.http_run_kwargs()`).
 8. Stale ports from suspended dev processes are auto-cleared.
 9. Heavy scientific dependencies should be imported lazily, inside the
    function that needs them — not at module scope — so that
    `discover_tool_modules` and test collection stay fast and don't
    require every heavy dependency to be installed just to list tools.
+
+## Relation to the HEP-KE MCP server standard
+
+The servers in the HEP-KE MCP server library follow one standard
+(`_standard/STANDARD.md` in the MCPs_servers library). The standard does
+**not** depend on this package: every server carries verbatim copies of the
+generic files from `_standard/template/` (`mcp_server/server.py`,
+`mcp_server/cli.py`, `tools/common.py`, `tools/meta/`, the contract and smoke
+tests, CI). This toolkit packages an earlier, pip-installable version of the
+same ideas. Use the
+[science-starter-server](https://github.com/HEP-KE/science-starter-server)
+to start a server that follows the standard; use this library when you want
+the building blocks as a dependency instead of copied files.
+
+| standard piece (template file) | toolkit equivalent | how they differ |
+|---|---|---|
+| `ArtifactResult` + `ok()` (`tools/common.py`) | `artifact.ArtifactResult`, `ArtifactResult.ok/error/partial` | Standard: `status` is always `"success"`, all four fields required, `ok(message, files, **metadata)` is a module function that also accepts `Path`s; failures are raised as exceptions (FastMCP returns them as tool errors). Toolkit: `status` is `"ok"`, `"error"` or `"partial"`, fields default to empty, `files` must already be strings, and failures are returned as `ArtifactResult.error(...)`. Results are not interchangeable: a client checking `status == "success"` will reject toolkit results. |
+| tool discovery (`configured_tool_module_names` / `load_tool_modules` in `mcp_server/server.py`) | `discovery.read_tool_modules` / `discover_tool_modules` | Same `[tool.mcp-server].tool_modules` + `__all__` convention. Standard finds `pyproject.toml` by walking up from the wrapper and raises if a module has no `__all__`; toolkit reads `pyproject.toml` relative to the working directory, silently skips modules without `__all__`, and lets a later module overwrite a duplicate tool name (the standard's contract test forbids duplicates). Standard also reads `name`, `skill_prefix`, `port`, `hpc`, `tags`, `instructions_file` from the same table; toolkit reads only `tool_modules`. |
+| CLI (`mcp_server/cli.py`) | `cli.build_arg_parser` / `parse_server_args` | Same `--transport {stdio,streamable-http} --host --port` flags. Standard's default port is `[tool.mcp-server].port`; toolkit's is fixed at 8000. Standard frees a stale port only from processes whose command line contains `mcp_server`, with SIGKILL (a Ctrl+Z-suspended process ignores SIGTERM); toolkit's `server.clear_stale_port` sends SIGTERM to *any* process on the port. |
+| hosted outputs (`publish_outputs` in `mcp_server/server.py`) | `publish.publish_outputs` | Standard: env vars `MCP_OUTPUT_ROOT` / `MCP_ARTIFACT_URL`, applied automatically to every tool, confines the `output_dir` argument under the root (remaps anything else), keeps local paths in `files` and appends "View: <url>" to `message`, and tells the agent in the server instructions. Toolkit: env vars `OUTPUT_ROOT` / `ARTIFACT_URL`, opt-in decorator, no `output_dir` confinement, replaces the paths in `files` by URLs, also handles plain dict results. |
+| generic server (`create_server` / `run_server` in `mcp_server/server.py`) | `server.create_server` / `run_server` | Standard builds on the official SDK (`mcp[cli]>=1.27,<2`, `mcp.server.fastmcp`); toolkit on the separate `fastmcp` package (`[server]` extra, `fastmcp>=4.1.8,<5`). `MCP_PUBLIC`: standard disables DNS-rebinding protection through `TransportSecuritySettings` when the server is built (any non-empty value); toolkit requires `MCP_PUBLIC=1` and applies it when `run_server` starts the HTTP transport (`host_origin_protection=False`). |
+| not in the toolkit | - | Server-side skills (`tools/meta`: `list_<p>_skills`, `load_<p>_skill`, skills served as MCP prompts), `instructions_file`, heavy-tool serialization and progress heartbeats (`fn.weight`), `@data_kind` and the data registry, optional HPC dispatch (`mcp_server/dispatch.py`, `DISPATCH_KERNELS`), the contract and live smoke tests, `run_server.sh` / `.mcp.json`, and the per-server `uv.lock` environment. |
+
+The design principles below are the same in both. CI here mirrors the
+standard's `test` and `build` jobs (no live-server smoke test: this repo is a
+library).
+
+## Development and tests
+
+```bash
+uv sync --extra dev --extra server     # this repo's own .venv from uv.lock
+uv run ruff check .
+uv run mypy src
+uv run pytest
+uv build
+```
 
 ## Status
 

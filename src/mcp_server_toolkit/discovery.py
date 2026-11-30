@@ -1,6 +1,6 @@
 """Tool-module discovery from ``pyproject.toml``.
 
-The spectra-mcp-server pattern keeps science code in plain Python
+The power-spectrum-server pattern keeps science code in plain Python
 modules under ``tools/``, each exporting its public tool functions via
 ``__all__``. The generic ``mcp_server/server.py`` wrapper doesn't
 hardcode which modules to import -- it reads the list from

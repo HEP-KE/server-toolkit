@@ -1,7 +1,7 @@
 [project]
-name = "mcp-server-toolkit"
+name = "server-toolkit"
 version = "0.1.0"
-description = "Shared utilities for building MCP science servers following the spectra-mcp-server pattern: science stays plain Python, the MCP wrapper only publishes it."
+description = "Shared utilities for building MCP science servers following the power-spectrum-server pattern: science stays plain Python, the MCP wrapper only publishes it."
 readme = "README.md"
 license = { text = "MIT" }
 authors = [{ name = "nesar-ai-assistant" }]
@@ -18,12 +18,12 @@ classifiers = [
 ]
 
 [project.optional-dependencies]
-server = ["fastmcp>=0.4", "tomli>=2.0; python_version < '3.11'"]
+server = ["fastmcp>=4.1.8,<5", "tomli>=2.0; python_version < '3.11'"]
 dev = ["pytest>=8.0", "ruff>=0.6", "mypy>=1.10"]
 
 [project.urls]
-Homepage = "https://github.com/nesar-ai-assistant/mcp-server-toolkit"
-Issues = "https://github.com/nesar-ai-assistant/mcp-server-toolkit/issues"
+Homepage = "https://github.com/HEP-KE/server-toolkit"
+Issues = "https://github.com/HEP-KE/server-toolkit/issues"
 
 [build-system]
 requires = ["hatchling"]
