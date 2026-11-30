@@ -1,6 +1,6 @@
 # mcp-server-toolkit
 
-[![CI](https://github.com/nesar-ai-assistant/mcp-server-toolkit/actions/workflows/ci.yml/badge.svg)](https://github.com/nesar-ai-assistant/mcp-server-toolkit/actions/workflows/ci.yml)
+[![CI](https://github.com/HEP-KE/mcp-server-toolkit/actions/workflows/ci.yml/badge.svg)](https://github.com/HEP-KE/mcp-server-toolkit/actions/workflows/ci.yml)
 `tutorial`  ·  library, part of the [HEP-KE MCP server library](https://hep-ke.github.io/hep-mcp-servers/)
 
 Shared scaffolding for building MCP ("Model Context Protocol") servers
